@@ -226,6 +226,20 @@ func (a *nriAPI) createContainer(
 					return fmt.Errorf("CDI device injection failed: %w", err)
 				}
 
+				recorded := []string{}
+				if current := s.Annotations[annotations.CDIDevices]; current != "" {
+					err := json.Unmarshal([]byte(current), &recorded)
+					if err != nil {
+						return fmt.Errorf("failed to unmarshal CDI devices: %w", err)
+					}
+				}
+				recorded = append(recorded, devices...)
+				bytes, err := json.Marshal(recorded)
+				if err != nil {
+					return fmt.Errorf("failed to marshal CDI devices: %w", err)
+				}
+				s.Annotations[annotations.CDIDevices] = string(bytes)
+
 				return nil
 			},
 		),
