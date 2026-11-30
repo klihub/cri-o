@@ -23,6 +23,9 @@ type PodSandbox interface {
 
 type LinuxPodSandbox interface {
 	GetLinuxNamespaces() []*nri.LinuxNamespace
+	GetEffectiveNamespaces() []*nri.LinuxNamespaceInfo
+	GetUidMappings() []*nri.LinuxIDMapping
+	GetGidMappings() []*nri.LinuxIDMapping
 	GetPodLinuxOverhead() *nri.LinuxResources
 	GetPodLinuxResources() *nri.LinuxResources
 	GetCgroupParent() string

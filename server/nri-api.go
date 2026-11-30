@@ -661,6 +661,46 @@ func (p *criPodSandbox) GetLinuxNamespaces() []*api.LinuxNamespace {
 	return api.FromOCILinuxNamespaces(p.spec.Linux.Namespaces)
 }
 
+func (p *criPodSandbox) GetEffectiveNamespaces() []*api.LinuxNamespaceInfo {
+	if p.Sandbox == nil {
+		return nil
+	}
+
+	return effectivePodNamespaces(p.namespaces())
+}
+
+func (p *criPodSandbox) GetUidMappings() []*api.LinuxIDMapping {
+	if p.Sandbox == nil {
+		return nil
+	}
+
+	uids, _ := usernsIDMappings(p.spec)
+
+	return uids
+}
+
+func (p *criPodSandbox) GetGidMappings() []*api.LinuxIDMapping {
+	if p.Sandbox == nil {
+		return nil
+	}
+
+	_, gids := usernsIDMappings(p.spec)
+
+	return gids
+}
+
+func (p *criPodSandbox) namespaces() podNamespaces {
+	return podNamespaces{
+		hostNetwork: p.HostNetwork(),
+		userns:      specHasUserns(p.spec),
+		nsOpts:      p.NamespaceOptions(),
+		netPath:     p.NetNsPath(),
+		ipcPath:     p.IpcNsPath(),
+		pidPath:     p.PidNsPath(),
+		userPath:    p.UserNsPath(),
+	}
+}
+
 func (p *criPodSandbox) GetPodLinuxOverhead() *api.LinuxResources {
 	if p.Sandbox == nil {
 		return nil
@@ -867,6 +907,17 @@ func (c *criContainer) GetLinuxNamespaces() []*api.LinuxNamespace {
 	}
 
 	return nil
+}
+
+func (c *criContainer) GetEffectiveNamespaces() []*api.LinuxNamespaceInfo {
+	pod := c.api.cri.GetSandbox(c.ctr.Sandbox())
+	if pod == nil {
+		return nil
+	}
+
+	criPod := &criPodSandbox{Sandbox: pod}
+
+	return effectiveContainerNamespaces(criPod.namespaces(), c.GetSpec())
 }
 
 func (c *criContainer) GetLinuxDevices() []*api.LinuxDevice {

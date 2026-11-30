@@ -41,6 +41,7 @@ type Container interface {
 
 type LinuxContainer interface {
 	GetLinuxNamespaces() []*nri.LinuxNamespace
+	GetEffectiveNamespaces() []*nri.LinuxNamespaceInfo
 	GetLinuxDevices() []*nri.LinuxDevice
 	GetLinuxResources() *nri.LinuxResources
 	GetOOMScoreAdj() *int

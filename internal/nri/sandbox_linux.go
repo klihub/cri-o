@@ -10,12 +10,15 @@ func podSandboxToNRI(pod PodSandbox) *nri.PodSandbox {
 	nriPod := commonPodSandboxToNRI(pod)
 	lnxPod := pod.GetLinuxPodSandbox()
 	nriPod.Linux = &nri.LinuxPodSandbox{
-		Namespaces:   lnxPod.GetLinuxNamespaces(),
-		PodOverhead:  lnxPod.GetPodLinuxOverhead(),
-		PodResources: lnxPod.GetPodLinuxResources(),
-		CgroupParent: lnxPod.GetCgroupParent(),
-		CgroupsPath:  lnxPod.GetCgroupsPath(),
-		Resources:    lnxPod.GetLinuxResources(),
+		Namespaces:          lnxPod.GetLinuxNamespaces(),
+		EffectiveNamespaces: lnxPod.GetEffectiveNamespaces(),
+		UidMappings:         lnxPod.GetUidMappings(),
+		GidMappings:         lnxPod.GetGidMappings(),
+		PodOverhead:         lnxPod.GetPodLinuxOverhead(),
+		PodResources:        lnxPod.GetPodLinuxResources(),
+		CgroupParent:        lnxPod.GetCgroupParent(),
+		CgroupsPath:         lnxPod.GetCgroupsPath(),
+		Resources:           lnxPod.GetLinuxResources(),
 	}
 
 	return nriPod
