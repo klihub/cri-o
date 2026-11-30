@@ -241,3 +241,5 @@ require (
 	sigs.k8s.io/structured-merge-diff/v7 v7.0.1 // indirect
 	tags.cncf.io/container-device-interface/specs-go v1.1.1 // indirect
 )
+
+replace github.com/containerd/nri => github.com/klihub/nri v0.12.6-0.20261201074911-f7e5d2de396c

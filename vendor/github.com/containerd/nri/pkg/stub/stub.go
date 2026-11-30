@@ -41,7 +41,7 @@ import (
 // least one of these interfaces and this is verified during stub creation.
 // Trying to create a stub for a plugin violating this requirement will fail
 // with and error.
-type Plugin interface{}
+type Plugin any
 
 // ConfigureInterface handles Configure API request.
 type ConfigureInterface interface {
@@ -284,9 +284,8 @@ func WithLogger(logger nrilog.Logger) Option {
 }
 
 // WithFailurePolicy sets how the runtime handles a failure of the plugin to
-// process a request. A failure is a request timeout, a lost connection or a
-// protocol error. The policy has two independent fields. The default of each
-// field is the behavior of NRI before failure policies existed:
+// process a request. A failure is a request timeout, a lost connection, or a
+// protocol error. The policy has two independent fields:
 //
 //   - FailRequest: fail the request with an error. Default: the request
 //     proceeds without the plugin.
@@ -294,8 +293,8 @@ func WithLogger(logger nrilog.Logger) Option {
 //     timeout. Default: the runtime disconnects the plugin. A plugin that
 //     loses its connection is always disconnected.
 //
-// An error returned by the plugin always fails the request. A runtime with
-// an NRI version without failure policy support ignores this option.
+// An error returned by the plugin always fails the request. A runtime that
+// does not support failure policies ignores this option.
 func WithFailurePolicy(policy *api.FailurePolicy) Option {
 	return func(s *stub) error {
 		if policy == nil {
@@ -309,7 +308,7 @@ func WithFailurePolicy(policy *api.FailurePolicy) Option {
 // stub implements Stub.
 type stub struct {
 	sync.Mutex
-	plugin     interface{}
+	plugin     any
 	handlers   handlers
 	events     api.EventMask
 	name       string
@@ -361,7 +360,7 @@ type handlers struct {
 }
 
 // New creates a stub with the given plugin and options.
-func New(p interface{}, opts ...Option) (Stub, error) {
+func New(p any, opts ...Option) (Stub, error) {
 	stub := &stub{
 		plugin:     p,
 		name:       os.Getenv(api.PluginNameEnvVar),
